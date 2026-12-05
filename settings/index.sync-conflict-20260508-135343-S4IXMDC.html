@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Homey AI Hub Settings</title>
+  <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; max-width: 600px; }
+    .section { margin-bottom: 24px; padding: 16px; border: 1px solid #e0e0e0; border-radius: 8px; }
+    .section h2 { margin: 0 0 12px; font-size: 16px; color: #333; }
+    label { display: block; font-size: 13px; color: #555; margin-bottom: 4px; margin-top: 12px; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+    textarea { resize: vertical; min-height: 80px; }
+    .hint { font-size: 11px; color: #888; margin-top: 2px; }
+    button { margin-top: 12px; padding: 8px 16px; background: #1a73e8; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; }
+    button:hover { background: #1557b0; }
+    button:disabled { background: #ccc; cursor: not-allowed; }
+    .status { margin-top: 8px; font-size: 13px; padding: 6px 10px; border-radius: 4px; display: none; }
+    .status.ok { background: #e6f4ea; color: #1e8e3e; display: block; }
+    .status.fail { background: #fce8e6; color: #d93025; display: block; }
+    .status.testing { background: #fef7e0; color: #b06000; display: block; }
+    .save-btn { background: #34a853; font-size: 15px; padding: 10px 24px; }
+    .save-btn:hover { background: #2d8f46; }
+    .test-row { display: flex; align-items: center; gap: 8px; }
+    .test-row button { margin-top: 0; }
+    .test-row .status { margin-top: 0; flex: 1; }
+  </style>
+</head>
+<body>
+
+<div class="section">
+  <h2>Ollama (Local AI)</h2>
+  <label for="ollama_url">Ollama URL</label>
+  <input type="text" id="ollama_url" placeholder="http://192.168.2.214:11434">
+  <p class="hint">IP address and port of your Ollama server</p>
+
+  <label for="ollama_timeout">Timeout (seconds)</label>
+  <input type="number" id="ollama_timeout" placeholder="120" min="10" max="600">
+  <p class="hint">Default: 120s — extra time for cold model loading</p>
+
+  <div class="test-row" style="margin-top: 12px;">
+    <button id="btn_test_ollama" onclick="testOllama()">Test Connection</button>
+    <div id="ollama_status" class="status"></div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Claude (Anthropic)</h2>
+  <label for="claude_api_key">API Key</label>
+  <input type="password" id="claude_api_key" placeholder="sk-ant-...">
+  <p class="hint">Get your key at console.anthropic.com</p>
+
+  <label for="claude_timeout">Timeout (seconds)</label>
+  <input type="number" id="claude_timeout" placeholder="30" min="5" max="300">
+  <p class="hint">Default: 30s</p>
+
+  <div class="test-row" style="margin-top: 12px;">
+    <button id="btn_test_claude" onclick="testClaude()">Test Connection</button>
+    <div id="claude_status" class="status"></div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>OpenAI</h2>
+  <label for="openai_api_key">API Key</label>
+  <input type="password" id="openai_api_key" placeholder="sk-...">
+  <p class="hint">Get your key at platform.openai.com</p>
+
+  <label for="openai_timeout">Timeout (seconds)</label>
+  <input type="number" id="openai_timeout" placeholder="30" min="5" max="300">
+  <p class="hint">Default: 30s</p>
+
+  <div class="test-row" style="margin-top: 12px;">
+    <button id="btn_test_openai" onclick="testOpenAI()">Test Connection</button>
+    <div id="openai_status" class="status"></div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Defaults</h2>
+  <label for="default_provider">Default Provider</label>
+  <select id="default_provider">
+    <option value="ollama">Ollama (local)</option>
+    <option value="claude">Claude (cloud)</option>
+    <option value="openai">OpenAI (cloud)</option>
+  </select>
+  <p class="hint">Used when no provider is selected in the Flow card</p>
+</div>
+
+<div class="section">
+  <h2>Conversation Settings</h2>
+  <label for="global_system_prompt">Global System Prompt</label>
+  <textarea id="global_system_prompt" placeholder="You are a helpful assistant for my smart home. Keep responses brief."></textarea>
+  <p class="hint">Applied to all AI calls unless overridden per card. Leave empty for no system prompt.</p>
+
+  <label for="max_history_turns">Max Conversation History (turns)</label>
+  <input type="number" id="max_history_turns" placeholder="10" min="1" max="50">
+  <p class="hint">Each turn = 1 user + 1 AI message. Higher values cost more tokens.</p>
+</div>
+
+<button class="save-btn" onclick="saveAll()">Save Settings</button>
+<div id="save_status" class="status"></div>
+
+<script>
+  // All settings I/O via API (Homey.set/get broken in Python SDK)
+
+  async function loadSettings() {
+    try {
+      const s = await Homey.api('GET', '/settings', null);
+      const fields = ['ollama_url', 'ollama_timeout', 'claude_api_key', 'claude_timeout',
+                       'openai_api_key', 'openai_timeout',
+                       'default_provider', 'global_system_prompt', 'max_history_turns'];
+      for (const f of fields) {
+        if (s[f] !== null && s[f] !== undefined) {
+          document.getElementById(f).value = s[f];
+        }
+      }
+    } catch (e) {
+      console.error('loadSettings error:', e);
+    }
+  }
+
+  function gatherAll() {
+    return {
+      ollama_url: document.getElementById('ollama_url').value,
+      ollama_timeout: parseFloat(document.getElementById('ollama_timeout').value) || 120,
+      claude_api_key: document.getElementById('claude_api_key').value,
+      claude_timeout: parseFloat(document.getElementById('claude_timeout').value) || 30,
+      openai_api_key: document.getElementById('openai_api_key').value,
+      openai_timeout: parseFloat(document.getElementById('openai_timeout').value) || 30,
+      default_provider: document.getElementById('default_provider').value,
+      global_system_prompt: document.getElementById('global_system_prompt').value,
+      max_history_turns: parseInt(document.getElementById('max_history_turns').value) || 10,
+    };
+  }
+
+  async function saveAll() {
+    showStatus('save_status', 'testing', 'Saving...');
+    try {
+      const r = await Homey.api('POST', '/save_settings', gatherAll());
+      showStatus('save_status', r.success ? 'ok' : 'fail', r.message);
+    } catch (e) {
+      showStatus('save_status', 'fail', 'Save failed: ' + e.message);
+    }
+  }
+
+  async function testOllama() {
+    const btn = document.getElementById('btn_test_ollama');
+    btn.disabled = true;
+    showStatus('ollama_status', 'testing', 'Saving & testing...');
+    try {
+      const body = {
+        ollama_url: document.getElementById('ollama_url').value,
+        ollama_timeout: parseFloat(document.getElementById('ollama_timeout').value) || 120,
+      };
+      const r = await Homey.api('POST', '/test_ollama', body);
+      showStatus('ollama_status', r.success ? 'ok' : 'fail', r.message);
+    } catch (e) {
+      showStatus('ollama_status', 'fail', 'Test failed: ' + e.message);
+    }
+    btn.disabled = false;
+  }
+
+  async function testClaude() {
+    const btn = document.getElementById('btn_test_claude');
+    btn.disabled = true;
+    showStatus('claude_status', 'testing', 'Saving & testing...');
+    try {
+      const body = {
+        claude_api_key: document.getElementById('claude_api_key').value,
+        claude_timeout: parseFloat(document.getElementById('claude_timeout').value) || 30,
+      };
+      const r = await Homey.api('POST', '/test_claude', body);
+      showStatus('claude_status', r.success ? 'ok' : 'fail', r.message);
+    } catch (e) {
+      showStatus('claude_status', 'fail', 'Test failed: ' + e.message);
+    }
+    btn.disabled = false;
+  }
+
+  async function testOpenAI() {
+    const btn = document.getElementById('btn_test_openai');
+    btn.disabled = true;
+    showStatus('openai_status', 'testing', 'Saving & testing...');
+    try {
+      const body = {
+        openai_api_key: document.getElementById('openai_api_key').value,
+        openai_timeout: parseFloat(document.getElementById('openai_timeout').value) || 30,
+      };
+      const r = await Homey.api('POST', '/test_openai', body);
+      showStatus('openai_status', r.success ? 'ok' : 'fail', r.message);
+    } catch (e) {
+      showStatus('openai_status', 'fail', 'Test failed: ' + e.message);
+    }
+    btn.disabled = false;
+  }
+
+  function showStatus(id, type, msg) {
+    const el = document.getElementById(id);
+    el.className = 'status ' + type;
+    el.textContent = msg;
+  }
+
+  function onHomeyReady(Homey) {
+    window.Homey = Homey;
+    Homey.ready();
+    loadSettings();
+  }
+</script>
+</body>
+</html>

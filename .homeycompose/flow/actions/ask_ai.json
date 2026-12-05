@@ -1,0 +1,55 @@
+{
+  "id": "ask_ai",
+  "title": {
+    "en": "\ud83d\udcac Ask AI a question"
+  },
+  "titleFormatted": {
+    "en": "\ud83d\udcac Ask [[provider]] ([[model]]): [[prompt]] (conversation: [[conversation_id]], system: [[system_prompt]])"
+  },
+  "args": [
+    {
+      "name": "prompt",
+      "type": "text",
+      "title": { "en": "Prompt" },
+      "placeholder": { "en": "What is the weather like today?" }
+    },
+    {
+      "name": "provider",
+      "type": "dropdown",
+      "title": { "en": "Provider" },
+      "values": [
+        { "id": "ollama", "label": { "en": "Ollama (local)" } },
+        { "id": "claude", "label": { "en": "Claude (cloud)" } },
+        { "id": "openai", "label": { "en": "OpenAI (cloud)" } }
+      ]
+    },
+    {
+      "name": "model",
+      "type": "autocomplete",
+      "title": { "en": "Model" },
+      "placeholder": { "en": "Select model..." }
+    },
+    {
+      "name": "conversation_id",
+      "type": "text",
+      "required": false,
+      "title": { "en": "Conversation ID" },
+      "placeholder": { "en": "Leave empty for single-turn" }
+    },
+    {
+      "name": "system_prompt",
+      "type": "text",
+      "required": false,
+      "title": { "en": "System Prompt (optional)" },
+      "placeholder": { "en": "You are a helpful assistant for my smart home." }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "response",
+      "type": "string",
+      "title": { "en": "AI Response" },
+      "example": { "en": "The weather today is 15°C and partly cloudy." }
+    }
+  ]
+}

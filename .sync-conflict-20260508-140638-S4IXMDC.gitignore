@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Type checking
+.pyright/
+pyrightconfig.json
+
+# Homey build artifacts
+.build/
+*.zip
+app.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Homey environment variables (contains secrets — never commit)
+env.json
+node_modules/
+
+
+# Added by Homey CLI
+/.homeybuild/python_packages/

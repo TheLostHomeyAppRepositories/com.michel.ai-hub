@@ -1,0 +1,51 @@
+{
+  "id": "control_home",
+  "title": { "en": "\u26a1 Execute AI command on devices" },
+  "titleFormatted": { "en": "\u26a1 Use [[provider]] ([[model]]) to execute: [[prompt]] (rules: [[system_prompt]])" },
+  "hint": { "en": "The AI will EXECUTE commands on your real devices and flows. It can turn lights on/off, set temperatures, trigger flows, and more. Use 'Ask AI' instead if you only want a text response." },
+  "args": [
+    {
+      "type": "dropdown",
+      "name": "provider",
+      "title": { "en": "Provider" },
+      "values": [
+        { "id": "ollama", "label": { "en": "Ollama (local)" } },
+        { "id": "claude", "label": { "en": "Claude (cloud)" } },
+        { "id": "openai", "label": { "en": "OpenAI (cloud)" } }
+      ]
+    },
+    {
+      "type": "autocomplete",
+      "name": "model",
+      "title": { "en": "Model" },
+      "placeholder": { "en": "Select model..." }
+    },
+    {
+      "type": "text",
+      "name": "prompt",
+      "title": { "en": "Command" },
+      "placeholder": { "en": "Turn off all lights in the bedroom" }
+    },
+    {
+      "type": "text",
+      "name": "system_prompt",
+      "title": { "en": "Extra Instructions (optional)" },
+      "placeholder": { "en": "Never turn off the hallway light after 10pm" },
+      "required": false
+    }
+  ],
+  "tokens": [
+    {
+      "name": "response",
+      "type": "string",
+      "title": { "en": "AI Response" },
+      "example": { "en": "Done! I've turned off the bedroom ceiling light and nightstand lamp." }
+    },
+    {
+      "name": "actions_taken",
+      "type": "string",
+      "title": { "en": "Actions Taken" },
+      "example": { "en": "control_device(onoff=false), control_device(onoff=false)" }
+    }
+  ]
+}

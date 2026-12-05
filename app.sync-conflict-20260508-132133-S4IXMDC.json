@@ -1,0 +1,451 @@
+{
+  "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
+  "id": "com.michelhelsdingen.homey-ai-hub",
+  "version": "1.0.0",
+  "compatibility": ">=13.0.0",
+  "sdk": 3,
+  "runtime": "python",
+  "platforms": [
+    "local"
+  ],
+  "permissions": [
+    "homey:manager:api"
+  ],
+  "pythonVersion": "3.14",
+  "brandColor": "#1a73e8",
+  "name": {
+    "en": "Homey AI Hub"
+  },
+  "description": {
+    "en": "Use Claude, OpenAI, and Ollama AI directly in your Homey Flows."
+  },
+  "category": "tools",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "pythonPackages": [
+    "anthropic>=0.84.0",
+    "ollama>=0.6.1",
+    "openai>=1.60.0",
+    "httpx>=0.27.0"
+  ],
+  "api": {
+    "post_save_settings": {
+      "method": "POST",
+      "path": "/save_settings"
+    },
+    "post_test_claude": {
+      "method": "POST",
+      "path": "/test_claude"
+    },
+    "post_test_ollama": {
+      "method": "POST",
+      "path": "/test_ollama"
+    },
+    "post_test_openai": {
+      "method": "POST",
+      "path": "/test_openai"
+    },
+    "get_ping": {
+      "method": "GET",
+      "path": "/ping"
+    },
+    "get_settings": {
+      "method": "GET",
+      "path": "/settings"
+    },
+    "post_webhook": {
+      "method": "POST",
+      "path": "/webhook"
+    }
+  },
+  "author": {
+    "name": "Michel Helsdingen"
+  },
+  "source": "https://github.com/michelhelsdingen/homey-ai-hub",
+  "bugs": {
+    "url": "https://github.com/michelhelsdingen/homey-ai-hub/issues"
+  },
+  "flow": {
+    "triggers": [
+      {
+        "id": "ai_response_received",
+        "title": {
+          "en": "AI has responded"
+        },
+        "titleFormatted": {
+          "en": "AI has responded"
+        },
+        "tokens": [
+          {
+            "name": "response",
+            "type": "string",
+            "title": {
+              "en": "AI Response"
+            },
+            "example": {
+              "en": "The weather today is 15°C and partly cloudy."
+            }
+          },
+          {
+            "name": "provider",
+            "type": "string",
+            "title": {
+              "en": "Provider"
+            },
+            "example": {
+              "en": "claude"
+            }
+          },
+          {
+            "name": "model",
+            "type": "string",
+            "title": {
+              "en": "Model"
+            },
+            "example": {
+              "en": "claude-haiku-4-5"
+            }
+          },
+          {
+            "name": "prompt",
+            "type": "string",
+            "title": {
+              "en": "Original Prompt"
+            },
+            "example": {
+              "en": "What is the weather like today?"
+            }
+          }
+        ]
+      },
+      {
+        "id": "webhook_received",
+        "title": {
+          "en": "AI webhook received"
+        },
+        "titleFormatted": {
+          "en": "AI webhook received"
+        },
+        "tokens": [
+          {
+            "name": "message",
+            "type": "string",
+            "title": {
+              "en": "Message"
+            },
+            "example": {
+              "en": "Turn off the lights in the living room"
+            }
+          },
+          {
+            "name": "flag",
+            "type": "string",
+            "title": {
+              "en": "Flag"
+            },
+            "example": {
+              "en": "voice-command"
+            }
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "ask_ai",
+        "title": {
+          "en": "💬 Ask AI a question"
+        },
+        "titleFormatted": {
+          "en": "💬 Ask [[provider]] ([[model]]): [[prompt]] (conversation: [[conversation_id]], system: [[system_prompt]])"
+        },
+        "args": [
+          {
+            "name": "prompt",
+            "type": "text",
+            "title": {
+              "en": "Prompt"
+            },
+            "placeholder": {
+              "en": "What is the weather like today?"
+            }
+          },
+          {
+            "name": "provider",
+            "type": "dropdown",
+            "title": {
+              "en": "Provider"
+            },
+            "values": [
+              {
+                "id": "ollama",
+                "label": {
+                  "en": "Ollama (local)"
+                }
+              },
+              {
+                "id": "claude",
+                "label": {
+                  "en": "Claude (cloud)"
+                }
+              },
+              {
+                "id": "openai",
+                "label": {
+                  "en": "OpenAI (cloud)"
+                }
+              }
+            ]
+          },
+          {
+            "name": "model",
+            "type": "autocomplete",
+            "title": {
+              "en": "Model"
+            },
+            "placeholder": {
+              "en": "Select model..."
+            }
+          },
+          {
+            "name": "conversation_id",
+            "type": "text",
+            "required": false,
+            "title": {
+              "en": "Conversation ID"
+            },
+            "placeholder": {
+              "en": "Leave empty for single-turn"
+            }
+          },
+          {
+            "name": "system_prompt",
+            "type": "text",
+            "required": false,
+            "title": {
+              "en": "System Prompt (optional)"
+            },
+            "placeholder": {
+              "en": "You are a helpful assistant for my smart home."
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "response",
+            "type": "string",
+            "title": {
+              "en": "AI Response"
+            },
+            "example": {
+              "en": "The weather today is 15°C and partly cloudy."
+            }
+          }
+        ]
+      },
+      {
+        "id": "ask_ai_with_image",
+        "title": {
+          "en": "🖼️ Ask AI about image"
+        },
+        "titleFormatted": {
+          "en": "🖼️ Ask [[provider]] ([[model]]) about [[droptoken]]: [[prompt]]"
+        },
+        "droptoken": [
+          "image"
+        ],
+        "args": [
+          {
+            "name": "prompt",
+            "type": "text",
+            "title": {
+              "en": "Prompt"
+            },
+            "placeholder": {
+              "en": "What is in this image?"
+            }
+          },
+          {
+            "name": "provider",
+            "type": "dropdown",
+            "title": {
+              "en": "Provider"
+            },
+            "values": [
+              {
+                "id": "ollama",
+                "label": {
+                  "en": "Ollama (local)"
+                }
+              },
+              {
+                "id": "claude",
+                "label": {
+                  "en": "Claude (cloud)"
+                }
+              },
+              {
+                "id": "openai",
+                "label": {
+                  "en": "OpenAI (cloud)"
+                }
+              }
+            ]
+          },
+          {
+            "name": "model",
+            "type": "autocomplete",
+            "title": {
+              "en": "Model"
+            },
+            "placeholder": {
+              "en": "Select model..."
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "response",
+            "type": "string",
+            "title": {
+              "en": "AI Response"
+            },
+            "example": {
+              "en": "The image shows a living room with the lights on."
+            }
+          }
+        ]
+      },
+      {
+        "id": "clear_conversation",
+        "title": {
+          "en": "Clear conversation"
+        },
+        "titleFormatted": {
+          "en": "Clear conversation [[conversation_id]]"
+        },
+        "args": [
+          {
+            "name": "conversation_id",
+            "type": "text",
+            "title": {
+              "en": "Conversation ID"
+            },
+            "placeholder": {
+              "en": "my-morning-briefing"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "result",
+            "type": "string",
+            "title": {
+              "en": "Result"
+            },
+            "example": {
+              "en": "Conversation cleared."
+            }
+          }
+        ]
+      },
+      {
+        "id": "control_home",
+        "title": {
+          "en": "⚡ Execute AI command on devices"
+        },
+        "titleFormatted": {
+          "en": "⚡ Use [[provider]] ([[model]]) to execute: [[prompt]] (rules: [[system_prompt]])"
+        },
+        "hint": {
+          "en": "The AI will EXECUTE commands on your real devices and flows. It can turn lights on/off, set temperatures, trigger flows, and more. Use 'Ask AI' instead if you only want a text response."
+        },
+        "args": [
+          {
+            "type": "dropdown",
+            "name": "provider",
+            "title": {
+              "en": "Provider"
+            },
+            "values": [
+              {
+                "id": "ollama",
+                "label": {
+                  "en": "Ollama (local)"
+                }
+              },
+              {
+                "id": "claude",
+                "label": {
+                  "en": "Claude (cloud)"
+                }
+              },
+              {
+                "id": "openai",
+                "label": {
+                  "en": "OpenAI (cloud)"
+                }
+              }
+            ]
+          },
+          {
+            "type": "autocomplete",
+            "name": "model",
+            "title": {
+              "en": "Model"
+            },
+            "placeholder": {
+              "en": "Select model..."
+            }
+          },
+          {
+            "type": "text",
+            "name": "prompt",
+            "title": {
+              "en": "Command"
+            },
+            "placeholder": {
+              "en": "Turn off all lights in the bedroom"
+            }
+          },
+          {
+            "type": "text",
+            "name": "system_prompt",
+            "title": {
+              "en": "Extra Instructions (optional)"
+            },
+            "placeholder": {
+              "en": "Never turn off the hallway light after 10pm"
+            },
+            "required": false
+          }
+        ],
+        "tokens": [
+          {
+            "name": "response",
+            "type": "string",
+            "title": {
+              "en": "AI Response"
+            },
+            "example": {
+              "en": "Done! I've turned off the bedroom ceiling light and nightstand lamp."
+            }
+          },
+          {
+            "name": "actions_taken",
+            "type": "string",
+            "title": {
+              "en": "Actions Taken"
+            },
+            "example": {
+              "en": "control_device(onoff=false), control_device(onoff=false)"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "ask_ai_with_image",
+  "title": { "en": "\ud83d\uddbc\ufe0f Ask AI about image" },
+  "titleFormatted": { "en": "\ud83d\uddbc\ufe0f Ask [[provider]] ([[model]]) about [[droptoken]]: [[prompt]]" },
+  "droptoken": ["image"],
+  "args": [
+    {
+      "name": "prompt",
+      "type": "text",
+      "title": { "en": "Prompt" },
+      "placeholder": { "en": "What is in this image?" }
+    },
+    {
+      "name": "provider",
+      "type": "dropdown",
+      "title": { "en": "Provider" },
+      "values": [
+        { "id": "ollama", "label": { "en": "Ollama (local)" } },
+        { "id": "claude", "label": { "en": "Claude (cloud)" } },
+        { "id": "openai", "label": { "en": "OpenAI (cloud)" } }
+      ]
+    },
+    {
+      "name": "model",
+      "type": "autocomplete",
+      "title": { "en": "Model" },
+      "placeholder": { "en": "Select model..." }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "response",
+      "type": "string",
+      "title": { "en": "AI Response" },
+      "example": { "en": "The image shows a living room with the lights on." }
+    }
+  ]
+}
